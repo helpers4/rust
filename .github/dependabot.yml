@@ -44,19 +44,3 @@ updates:
       default-days: 7
     labels:
       - "dependencies"
-
-  # No devcontainer.json lives in this repo (the org workspace's is in helpers4/.dev), so this has
-  # nothing to update today; kept for parity with helpers4/typescript and in case one is added.
-  - package-ecosystem: "devcontainers"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-    labels:
-      - "dependencies"
-    groups:
-      devcontainers:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      devcontainers-major:
-        patterns: ["*"]
-        update-types: ["major"]
