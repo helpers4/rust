@@ -33,6 +33,8 @@ jobs:
       !startsWith(github.event.head_commit.message, 'chore(release):')
     strategy:
       fail-fast: false
+      # The org's repositories share one pool of concurrent jobs: leave room for PR checks.
+      max-parallel: 8
       matrix:
         shard:
           [
