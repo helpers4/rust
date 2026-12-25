@@ -9,7 +9,7 @@ use crate::future::now_or_never;
 
 #[test]
 fn is_pending_once_and_then_ready() {
-    let mut future = Box::pin(yield_now());
+    let mut future = std::pin::pin!(yield_now());
     let mut context = std::task::Context::from_waker(std::task::Waker::noop());
     assert_eq!(future.as_mut().poll(&mut context), Poll::Pending);
     assert_eq!(future.as_mut().poll(&mut context), Poll::Ready(()));
