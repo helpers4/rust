@@ -28,7 +28,7 @@ fn a_single_future_works() {
 
 #[test]
 fn all_futures_make_progress_together() {
-    let mut future = Box::pin(join_all(vec![
+    let mut future = std::pin::pin!(join_all(vec![
         countdown(3, 1),
         countdown(3, 2),
         countdown(3, 3),

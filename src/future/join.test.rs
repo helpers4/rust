@@ -27,7 +27,7 @@ fn keeps_the_output_of_the_first_finisher_while_waiting() {
 #[test]
 fn both_futures_make_progress_together() {
     // Sequential execution would need 3 + 3 pending rounds; together they need 3.
-    let mut future = Box::pin(join(countdown(3, 1), countdown(3, 2)));
+    let mut future = std::pin::pin!(join(countdown(3, 1), countdown(3, 2)));
     let mut context = std::task::Context::from_waker(std::task::Waker::noop());
     for _ in 0..3 {
         assert_eq!(future.as_mut().poll(&mut context), Poll::Pending);
