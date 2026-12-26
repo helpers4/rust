@@ -30,7 +30,7 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
 
       - name: Install typos and cargo-machete
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b
         with:
           tool: typos,cargo-machete
 
