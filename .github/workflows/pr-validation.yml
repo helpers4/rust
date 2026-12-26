@@ -164,7 +164,7 @@ jobs:
 
             ### 🌐 Compatibility
 
-            > ${compatIcon} **OS × toolchain (stable, beta, MSRV 1.85) · feature powerset · wasm32**
+            > ${compatIcon} **OS × toolchain (stable, beta, MSRV 1.85; macOS: stable) · feature powerset · wasm32**
 
             ---
 
