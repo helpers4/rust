@@ -1,4 +1,4 @@
-name: Compatibility (deep powerset)
+name: Compatibility (full)
 
 # Every combination of up to 3 Cargo features (the pull request path in job-compat.yml checks
 # pairs), sharded across parallel jobs. Weekly and on demand, not on every push: this is a deeper
@@ -18,6 +18,12 @@ permissions:
   contents: read
 
 jobs:
+  # The pull request suite with every toolchain on macOS, where pull requests only test stable.
+  compat:
+    uses: ./.github/workflows/job-compat.yml
+    with:
+      full-macos: true
+
   powerset:
     strategy:
       fail-fast: false

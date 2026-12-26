@@ -71,6 +71,8 @@ jobs:
   compat:
     needs: guard
     uses: ./.github/workflows/job-compat.yml
+    with:
+      full-macos: true
 
   docs:
     needs: guard

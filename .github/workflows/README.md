@@ -8,7 +8,7 @@ entry-point workflows that call reusable `job-*.yml` building blocks (`workflow_
 | `pr-validation.yml` | `pull_request` | Build, tests + coverage, compatibility, lint, docs, security, semver and conventional commits on every PR, plus one sticky status comment |
 | `main-validation.yml` | `push` to `main` | The same suite post-merge, uploading coverage to Codecov |
 | `mutation-dashboard.yml` | `push` to `main`, weekly, manual | Full [cargo-mutants](https://mutants.rs/) run in 36 shards (each must stay under the job's 45 minutes), merged into one score in the job summary |
-| `compat-full.yml` | weekly, manual | Every combination of up to 3 Cargo features (`cargo hack --feature-powerset --depth 3`), in 8 shards — the PR path only checks pairs (`--depth 2`), see `job-compat.yml` |
+| `compat-full.yml` | weekly, manual | Every combination of up to 3 Cargo features (`cargo hack --feature-powerset --depth 3`), in 8 shards — the PR path only checks pairs (`--depth 2`), see `job-compat.yml`; plus that job with every toolchain on macOS |
 | `scorecard.yml` | weekly, manual | [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/helpers4/rust) analysis, published (the site shows the score) and uploaded to code scanning |
 | `fuzz.yml` | daily, manual | [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) (`fuzz/`, a detached workspace), 120s per parser target: `commit`, `duration`, `easing`, `env`, `hex`, `rgba`, `ulid`, `url`, `uuid`, `version`; a persistent corpus cache, crash inputs uploaded as an artifact |
 | `zizmor.yml` | `push`/`pull_request` touching workflows, manual | [zizmor](https://docs.zizmor.sh/) static analysis of the workflows (template injection, permissions, persisted credentials), in the Security tab |
@@ -25,7 +25,7 @@ entry-point workflows that call reusable `job-*.yml` building blocks (`workflow_
 | --- | --- |
 | `job-lint.yml` | `cargo fmt`, `clippy -D warnings` (strict `[lints]` table), `typos`, `cargo machete`, `scripts/coherency.py` (features/`lib.rs`/`scopes.json`/`llms.txt`/benches agree, `# Examples` present) |
 | `job-tests.yml` | Unit + property tests under `cargo llvm-cov`: **100%** lines, functions and regions (`*.test.rs`, `*.spec.rs`, `*.bench.rs` excluded); exposes the metrics |
-| `job-compat.yml` | OS (Linux, macOS, Windows) × toolchain (stable, beta, MSRV 1.85); every pair of Cargo features (`cargo hack --depth 2`; up to 3 at a time is `compat-full.yml`); `wasm32-unknown-unknown` and `wasm32-wasip1`; minimal dependency versions (informational) |
+| `job-compat.yml` | OS (Linux, macOS, Windows) × toolchain (stable, beta, MSRV 1.85), only stable on macOS unless `full-macos` is set (weekly and release); every pair of Cargo features (`cargo hack --depth 2`; up to 3 at a time is `compat-full.yml`); `wasm32-unknown-unknown` and `wasm32-wasip1`; minimal dependency versions (informational) |
 | `job-compat-full.yml` | One shard (`k/n`) of the depth-3 feature powerset for `compat-full.yml` |
 | `job-docs.yml` | `cargo doc` with warnings denied (broken intra-doc links) and every doctest |
 | `job-security.yml` | `cargo deny --all-features`: RustSec advisories, yanked crates, licenses, bans, sources, including the optional dependencies; also on its own every day, since new advisories appear without any change in the repository |
