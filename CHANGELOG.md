@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-29
+
+### 🐛 Bug Fixes
+- **kiwi**: refuse structs that take no byte of the data
+- **security**: bump serde_json to 1.0.157 for three rustsec advisories
+- **security**: bump rustix to 1.1.6 for rustsec-2026-0486
+
+### 🔧 Miscellaneous
+- **ci**: drop the orphan devcontainers dependabot ecosystem
+- **ci**: align the commit scopes on the common core
+
+### 📝 Documentation
+- **agents**: import AGENTS.md from CLAUDE.md
+
+### ✅ Tests
+- **future**: pin the polled futures on the stack
+- **kiwi**: keep the empty struct tests small enough for mutants
+- **kiwi**: fuzz the decoder with untrusted schemas
+
+### 📦 Build
+- **deps**: Bump getrandom
+- **deps**: Bump the actions group across 1 directory with 4 updates
+- **deps**: Bump oss-fuzz-base/base-builder-rust in /.clusterfuzzlite
+- **deps**: Bump the actions group across 1 directory with 8 updates
+- **deps**: Bump the actions group with 2 updates
+- **deps**: Bump the actions group with 5 updates
+
+### 👷 CI/CD
+- **CI-CD**: always run pull request validation
+- **CI-CD**: run the release action on Node 26
+- **ci**: test only stable on macos in pull requests
+- **ci**: run at most 8 mutation shards at a time
+- **ci**: split the full mutation run into 36 shards
+
 ## [0.0.11] - 2026-11-01
 
 ### 🚀 Features
