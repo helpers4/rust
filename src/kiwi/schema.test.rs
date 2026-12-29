@@ -269,6 +269,64 @@ fn a_huge_array_length_is_an_error_not_an_allocation() {
 }
 
 #[test]
+fn a_list_of_structs_without_fields_is_refused() {
+    // Six bytes that announce four billion values of zero bytes each.
+    let bytes = schema(&[
+        definition("E", 1, &[]),
+        definition("M", 2, &[field("a", 0, true, 1)]),
+    ]);
+    let schema = Schema::parse(&bytes).unwrap();
+    let empty = Err(KiwiError::EmptyStruct { name: "E".into() });
+    assert_eq!(
+        schema.decode(&[1, 0xff, 0xff, 0xff, 0xff, 0x0f, 0], "M"),
+        empty
+    );
+    assert_eq!(schema.decode(&[], "E"), empty);
+    // Without a value of it, the definition does no harm.
+    assert!(schema.decode(&[1, 0, 0], "M").is_ok());
+    assert!(schema.decode(&[0], "M").is_ok());
+}
+
+#[test]
+fn structs_made_only_of_empty_structs_are_refused() {
+    // Each level holds the next one twice: 2^40 values out of no data at all.
+    let mut definitions: Vec<Vec<u8>> = (1..=40)
+        .map(|next| {
+            let name = format!("S{}", next - 1);
+            definition(
+                &name,
+                1,
+                &[field("a", next, false, 1), field("b", next, false, 2)],
+            )
+        })
+        .collect();
+    definitions.push(definition("S40", 1, &[]));
+    let schema = Schema::parse(&schema(&definitions)).unwrap();
+    assert_eq!(
+        schema.decode(&[], "S0"),
+        Err(KiwiError::EmptyStruct { name: "S40".into() })
+    );
+}
+
+#[test]
+fn a_struct_of_one_byte_is_not_empty() {
+    // An empty list still takes the byte of its length.
+    let bytes = schema(&[definition("S", 1, &[field("a", UINT, true, 1)])]);
+    let value = Schema::parse(&bytes).unwrap().decode(&[0], "S").unwrap();
+    assert_eq!(value.get("a"), Some(&Value::Array(vec![])));
+}
+
+#[test]
+fn reads_a_list_longer_than_what_is_reserved() {
+    let mut data = vec![12];
+    var_uint(3000, &mut data);
+    data.extend([0; 6000]); // 3000 points at (0, 0)
+    data.push(0);
+    let value = sample().decode(&data, "Msg").unwrap();
+    assert_eq!(value.get("points").unwrap().as_array().len(), 3000);
+}
+
+#[test]
 fn stops_at_the_nesting_limit() {
     // `nested` is a Msg inside a Msg: field 13, 100 levels deep.
     let data = [13; 100];
