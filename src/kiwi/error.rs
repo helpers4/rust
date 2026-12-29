@@ -43,6 +43,12 @@ pub enum KiwiError {
     /// The data nests deeper than the decoder allows (a malformed or hostile schema can recurse
     /// forever).
     TooDeep,
+    /// A struct whose value takes no byte of the data: one without fields, or made only of such
+    /// structs. A few bytes could then announce billions of values.
+    EmptyStruct {
+        /// The struct definition.
+        name: String,
+    },
 }
 
 impl fmt::Display for KiwiError {
@@ -57,6 +63,7 @@ impl fmt::Display for KiwiError {
                 write!(f, "field id {id} does not exist in message {message:?}")
             }
             Self::TooDeep => write!(f, "data nested too deeply"),
+            Self::EmptyStruct { name } => write!(f, "struct {name:?} holds no data"),
         }
     }
 }

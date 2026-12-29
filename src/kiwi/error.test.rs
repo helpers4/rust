@@ -35,6 +35,10 @@ fn display_describes_each_variant() {
         "field id 7 does not exist in message \"M\""
     );
     assert_eq!(KiwiError::TooDeep.to_string(), "data nested too deeply");
+    assert_eq!(
+        KiwiError::EmptyStruct { name: "E".into() }.to_string(),
+        "struct \"E\" holds no data"
+    );
 }
 
 #[test]

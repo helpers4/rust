@@ -9,6 +9,10 @@ use std::sync::Arc;
 /// How deep nested values may go before decoding stops with [`KiwiError::TooDeep`].
 const MAX_DEPTH: usize = 64;
 
+/// How many values to reserve memory for before reading them. The counts come from the data, and
+/// each nested level reserves its own: longer lists grow as their values are actually read.
+const MAX_RESERVED: usize = 1024;
+
 /// A Kiwi schema: the definitions (enums, structs and messages) that give meaning to the bytes
 /// of a message.
 ///
@@ -132,7 +136,9 @@ impl Schema {
     /// # Errors
     ///
     /// A [`KiwiError`] when `root` is unknown, the data is truncated or invalid (a message with a
-    /// field id its definition lacks, a bad string), or it nests deeper than 64 levels.
+    /// field id its definition lacks, a bad string), it nests deeper than 64 levels, or it holds a
+    /// struct that takes no byte ([`KiwiError::EmptyStruct`]): a few bytes could otherwise ask for
+    /// billions of values.
     ///
     /// # Examples
     ///
@@ -179,9 +185,17 @@ impl Schema {
                     }))
             }
             Kind::Struct => {
-                let mut fields = Vec::with_capacity(definition.fields.len());
+                let before = reader.remaining();
+                let mut fields = Vec::with_capacity(definition.fields.len().min(MAX_RESERVED));
                 for field in &definition.fields {
                     fields.push((field.name.clone(), self.decode_field(field, reader, depth)?));
+                }
+                // Every other value takes at least one byte, so refusing these bounds the work by
+                // the size of the data. The innermost one is refused before it can be repeated.
+                if reader.remaining() == before {
+                    return Err(KiwiError::EmptyStruct {
+                        name: definition.name.to_string(),
+                    });
                 }
                 Ok(Value::Object(fields))
             }
@@ -221,8 +235,8 @@ impl Schema {
         if field_type == FieldType::Byte {
             return Ok(Value::Bytes(reader.take(length)?.to_vec()));
         }
-        // Every item takes at least one byte: do not trust a huge length.
-        let mut items = Vec::with_capacity(length.min(reader.remaining()));
+        // Every item takes at least one byte (or is refused): a huge length ends in an error.
+        let mut items = Vec::with_capacity(length.min(MAX_RESERVED));
         for _ in 0..length {
             items.push(self.decode_value(field_type, reader, depth)?);
         }
