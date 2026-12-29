@@ -14,7 +14,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-helpers4 = { path = "..", default-features = false, features = ["animation", "bytes", "color", "commit", "duration", "env", "hex", "id", "url", "version"] }
+helpers4 = { path = "..", default-features = false, features = ["animation", "bytes", "color", "commit", "duration", "env", "hex", "id", "kiwi", "url", "version"] }
 
 [[bin]]
 name = "fuzz_env_parse"
@@ -79,5 +79,11 @@ doc = false
 [[bin]]
 name = "fuzz_byte_reader"
 path = "fuzz_targets/fuzz_byte_reader.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "fuzz_kiwi_decode"
+path = "fuzz_targets/fuzz_kiwi_decode.rs"
 test = false
 doc = false
