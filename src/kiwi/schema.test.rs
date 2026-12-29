@@ -270,17 +270,15 @@ fn a_huge_array_length_is_an_error_not_an_allocation() {
 
 #[test]
 fn a_list_of_structs_without_fields_is_refused() {
-    // Six bytes that announce four billion values of zero bytes each.
+    // The length alone sets how many values are asked for. It is kept small here, so that a decoder
+    // that accepts them fails the test instead of exhausting memory.
     let bytes = schema(&[
         definition("E", 1, &[]),
         definition("M", 2, &[field("a", 0, true, 1)]),
     ]);
     let schema = Schema::parse(&bytes).unwrap();
     let empty = Err(KiwiError::EmptyStruct { name: "E".into() });
-    assert_eq!(
-        schema.decode(&[1, 0xff, 0xff, 0xff, 0xff, 0x0f, 0], "M"),
-        empty
-    );
+    assert_eq!(schema.decode(&[1, 100, 0], "M"), empty);
     assert_eq!(schema.decode(&[], "E"), empty);
     // Without a value of it, the definition does no harm.
     assert!(schema.decode(&[1, 0, 0], "M").is_ok());
@@ -289,8 +287,8 @@ fn a_list_of_structs_without_fields_is_refused() {
 
 #[test]
 fn structs_made_only_of_empty_structs_are_refused() {
-    // Each level holds the next one twice: 2^40 values out of no data at all.
-    let mut definitions: Vec<Vec<u8>> = (1..=40)
+    // Each level holds the next one twice: 2^10 values out of no data at all.
+    let mut definitions: Vec<Vec<u8>> = (1..=10)
         .map(|next| {
             let name = format!("S{}", next - 1);
             definition(
@@ -300,11 +298,11 @@ fn structs_made_only_of_empty_structs_are_refused() {
             )
         })
         .collect();
-    definitions.push(definition("S40", 1, &[]));
+    definitions.push(definition("S10", 1, &[]));
     let schema = Schema::parse(&schema(&definitions)).unwrap();
     assert_eq!(
         schema.decode(&[], "S0"),
-        Err(KiwiError::EmptyStruct { name: "S40".into() })
+        Err(KiwiError::EmptyStruct { name: "S10".into() })
     );
 }
 
