@@ -87,7 +87,7 @@ fn reads_the_three_kinds_of_webp() {
     reads(&webp(*b"VP8L", &lossless), (0x102, 0x304));
     let extended = [0, 0, 0, 0, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06];
     reads(&webp(*b"VP8X", &extended), (0x03_0202, 0x06_0505));
-    assert_eq!(image_size(&webp(*b"ALPH", &[9; 20])), None);
+    assert_eq!(image_size(&webp(*b"ANIM", &[9; 20])), None);
 }
 
 #[test]
