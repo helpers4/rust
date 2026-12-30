@@ -386,3 +386,23 @@ fn clip_color_pulls_both_ends_back_in_range() {
     }
     assert_eq!(clip_color([0.0, 0.5, 1.0]), [0.0, 0.5, 1.0]);
 }
+
+#[test]
+fn every_mode_has_a_css_name_that_reads_back() {
+    for (index, (mode, name)) in NAMES.into_iter().enumerate() {
+        assert_eq!(mode as usize, index, "{name}");
+        assert_eq!(mode.to_css(), name);
+        assert_eq!(BlendMode::parse(name), Some(mode));
+    }
+}
+
+#[test]
+fn parse_ignores_case_and_surrounding_whitespace() {
+    assert_eq!(
+        BlendMode::parse(" Hard-Light\n"),
+        Some(BlendMode::HardLight)
+    );
+    for unknown in ["", "hard light", "hardLight", "plus-darker"] {
+        assert_eq!(BlendMode::parse(unknown), None, "{unknown}");
+    }
+}

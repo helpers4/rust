@@ -288,6 +288,31 @@ impl Rgba {
         [self.r, self.g, self.b, self.a].map(|c| f64::from(c) / 255.0)
     }
 
+    /// The same color with another opacity, for instance the one a design file stores apart from
+    /// a `#rrggbb` color. It replaces the alpha the color had.
+    ///
+    /// # Arguments
+    ///
+    /// - `opacity` - From `0.0` (transparent) to `1.0` (opaque), clamped to that range (a `NaN`
+    ///   counts as `0.0`).
+    ///
+    /// # Returns
+    ///
+    /// The color with that alpha.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use helpers4::color::Rgba;
+    ///
+    /// assert_eq!(Rgba::new(255, 136, 0, 255).with_opacity(0.5), Rgba::new(255, 136, 0, 128));
+    /// ```
+    #[must_use]
+    pub fn with_opacity(self, opacity: f64) -> Self {
+        let alpha = Self::from_unit(0.0, 0.0, 0.0, opacity).a;
+        Self::new(self.r, self.g, self.b, alpha)
+    }
+
     /// The same color without its alpha.
     ///
     /// # Returns
