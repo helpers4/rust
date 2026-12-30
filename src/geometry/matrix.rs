@@ -179,6 +179,35 @@ impl Matrix {
         }
     }
 
+    /// The same transformation around another point than the origin, which stays in place: CSS
+    /// `transform-origin`. Use it to turn or flip a layer around its center, or to zoom at the
+    /// pointer.
+    ///
+    /// # Arguments
+    ///
+    /// - `origin` - The point to transform around.
+    ///
+    /// # Returns
+    ///
+    /// The matrix that moves `origin` to `(0, 0)`, applies `self`, then moves it back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use helpers4::geometry::{Matrix, Point};
+    ///
+    /// let center = Point::new(50.0, 20.0);
+    /// let flip = Matrix::scale(-1.0, 1.0).about(center);
+    /// assert_eq!(flip.apply(center), center);
+    /// assert_eq!(flip.apply(Point::new(0.0, 0.0)), Point::new(100.0, 0.0));
+    /// ```
+    #[must_use]
+    pub fn about(self, origin: Point) -> Self {
+        Self::translate(origin.x, origin.y)
+            .multiply(self)
+            .multiply(Self::translate(-origin.x, -origin.y))
+    }
+
     /// The matrix that undoes `self`, e.g. to turn a pointer position into the coordinates of a
     /// transformed layer.
     ///

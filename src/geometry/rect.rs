@@ -120,6 +120,44 @@ impl Rect {
         rects.iter().copied().reduce(|a, b| a.union(&b))
     }
 
+    /// The smallest rectangle that contains all of `points`, e.g. the bounds of a polygon.
+    ///
+    /// # Arguments
+    ///
+    /// - `points` - The points. One with a `NaN` coordinate is nowhere, and is left out.
+    ///
+    /// # Returns
+    ///
+    /// The bounding rectangle, without width or height when the points are aligned, or `None` for
+    /// no point.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use helpers4::geometry::{Point, Rect};
+    ///
+    /// let line = [Point::new(5.0, 1.0), Point::new(2.0, 7.0)];
+    /// assert_eq!(Rect::from_points(line), Some(Rect::new(2.0, 1.0, 3.0, 6.0)));
+    /// assert_eq!(Rect::from_points([]), None);
+    /// ```
+    #[must_use]
+    pub fn from_points(points: impl IntoIterator<Item = Point>) -> Option<Self> {
+        Self::around(&mut points.into_iter())
+    }
+
+    fn around(points: &mut dyn Iterator<Item = Point>) -> Option<Self> {
+        let (min, max) = points
+            .filter(|p| !p.x.is_nan() && !p.y.is_nan())
+            .map(|p| (p, p))
+            .reduce(|(min, max), (p, _)| {
+                (
+                    Point::new(min.x.min(p.x), min.y.min(p.y)),
+                    Point::new(max.x.max(p.x), max.y.max(p.y)),
+                )
+            })?;
+        Some(Self::new(min.x, min.y, max.x - min.x, max.y - min.y))
+    }
+
     /// The area `self` and `other` have in common.
     ///
     /// Rectangles that only touch (along an edge or at a corner) have no area in common.

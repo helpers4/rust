@@ -99,3 +99,27 @@ fn contains_rect_allows_touching_edges_but_not_sticking_out() {
     assert!(!SQUARE.contains_rect(&Rect::new(6.0, 0.0, 5.0, 5.0)));
     assert!(!SQUARE.contains_rect(&Rect::new(0.0, 6.0, 5.0, 5.0)));
 }
+
+#[test]
+fn from_points_surrounds_them_all() {
+    let points = [(3.0, -1.0), (-2.0, 4.0), (0.0, 0.0)].map(|(x, y)| Point::new(x, y));
+    assert_eq!(
+        Rect::from_points(points),
+        Some(Rect::new(-2.0, -1.0, 5.0, 5.0))
+    );
+    assert_eq!(
+        Rect::from_points([points[0]]),
+        Some(Rect::new(3.0, -1.0, 0.0, 0.0))
+    );
+}
+
+#[test]
+fn from_points_leaves_out_points_that_are_nowhere() {
+    let nowhere = [Point::new(f64::NAN, 9.0), Point::new(9.0, f64::NAN)];
+    assert_eq!(Rect::from_points(nowhere), None);
+    let points = [nowhere[0], Point::new(1.0, 2.0), nowhere[1]];
+    assert_eq!(
+        Rect::from_points(points),
+        Some(Rect::new(1.0, 2.0, 0.0, 0.0))
+    );
+}
