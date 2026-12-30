@@ -198,3 +198,12 @@ fn from_unit_and_to_unit_round_trip() {
     let [r, g, b, a] = color.to_unit();
     assert_eq!(Rgba::from_unit(r, g, b, a), color);
 }
+
+#[test]
+fn with_opacity_replaces_the_alpha() {
+    let color = Rgba::new(1, 2, 3, 4);
+    assert_eq!(color.with_opacity(1.0), Rgba::new(1, 2, 3, 255));
+    assert_eq!(color.with_opacity(0.5), Rgba::new(1, 2, 3, 128));
+    assert_eq!(color.with_opacity(-1.0), Rgba::new(1, 2, 3, 0));
+    assert_eq!(color.with_opacity(f64::NAN), Rgba::new(1, 2, 3, 0));
+}

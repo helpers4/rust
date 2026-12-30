@@ -54,6 +54,75 @@ pub enum BlendMode {
     Luminosity,
 }
 
+/// Every mode with its CSS name.
+const NAMES: [(BlendMode, &str); 16] = [
+    (BlendMode::Normal, "normal"),
+    (BlendMode::Multiply, "multiply"),
+    (BlendMode::Screen, "screen"),
+    (BlendMode::Overlay, "overlay"),
+    (BlendMode::Darken, "darken"),
+    (BlendMode::Lighten, "lighten"),
+    (BlendMode::ColorDodge, "color-dodge"),
+    (BlendMode::ColorBurn, "color-burn"),
+    (BlendMode::HardLight, "hard-light"),
+    (BlendMode::SoftLight, "soft-light"),
+    (BlendMode::Difference, "difference"),
+    (BlendMode::Exclusion, "exclusion"),
+    (BlendMode::Hue, "hue"),
+    (BlendMode::Saturation, "saturation"),
+    (BlendMode::Color, "color"),
+    (BlendMode::Luminosity, "luminosity"),
+];
+
+impl BlendMode {
+    /// Reads a CSS `mix-blend-mode` value, such as `"color-dodge"`.
+    ///
+    /// # Arguments
+    ///
+    /// - `css` - The name. Case and surrounding whitespace are ignored.
+    ///
+    /// # Returns
+    ///
+    /// The mode, or `None` for any other text. `plus-lighter` and `plus-darker` are no blend modes
+    /// of the specification: they are compositing operators.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use helpers4::color::BlendMode;
+    ///
+    /// assert_eq!(BlendMode::parse("color-dodge"), Some(BlendMode::ColorDodge));
+    /// assert_eq!(BlendMode::parse("plus-lighter"), None);
+    /// ```
+    #[must_use]
+    pub fn parse(css: &str) -> Option<Self> {
+        let name = css.trim();
+        NAMES
+            .iter()
+            .find(|(_, css)| css.eq_ignore_ascii_case(name))
+            .map(|&(mode, _)| mode)
+    }
+
+    /// The CSS `mix-blend-mode` value, which [`parse`](Self::parse) reads back.
+    ///
+    /// # Returns
+    ///
+    /// For instance `"color-dodge"`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use helpers4::color::BlendMode;
+    ///
+    /// assert_eq!(BlendMode::SoftLight.to_css(), "soft-light");
+    /// ```
+    #[must_use]
+    pub const fn to_css(self) -> &'static str {
+        // The table follows the order of the variants.
+        NAMES[self as usize].1
+    }
+}
+
 type Triplet = [f64; 3];
 
 fn hard_light(backdrop: f64, source: f64) -> f64 {
