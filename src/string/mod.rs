@@ -2,7 +2,7 @@
 // Copyright (C) 2025 baxyz
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-//! String manipulation and formatting helpers.
+//! String manipulation, escaping and formatting helpers.
 
 mod _words;
 mod camel_case;
@@ -10,8 +10,10 @@ mod capitalize;
 mod compare_natural;
 mod constant_case;
 mod dedent;
+mod escape_control;
 mod escape_html;
 mod escape_regex;
+mod escape_xml;
 mod excerpt;
 mod glob_set;
 mod indent;
@@ -30,6 +32,7 @@ mod squish;
 mod title_case;
 mod truncate;
 mod unescape_html;
+mod utf16_offset;
 mod words;
 
 pub use camel_case::camel_case;
@@ -37,8 +40,10 @@ pub use capitalize::capitalize;
 pub use compare_natural::compare_natural;
 pub use constant_case::constant_case;
 pub use dedent::dedent;
+pub use escape_control::escape_control;
 pub use escape_html::escape_html;
 pub use escape_regex::escape_regex;
+pub use escape_xml::escape_xml;
 pub use excerpt::excerpt;
 pub use glob_set::GlobSet;
 pub use indent::indent;
@@ -58,4 +63,6 @@ pub use squish::squish;
 pub use title_case::title_case;
 pub use truncate::truncate;
 pub use unescape_html::unescape_html;
+pub use utf16_offset::byte_to_utf16_offset;
+pub use utf16_offset::utf16_to_byte_offset;
 pub use words::words;
