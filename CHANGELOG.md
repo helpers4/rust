@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-30
+
+### 🚀 Features
+- **bytes**: add image_size and read_limited
+- **color**: add gradient_color_at, with_opacity and blend names
+- **geometry**: add path_bounds, from_points and Matrix::about
+- **kiwi**: add paths, lists and edition to Value
+- **string**: add escape_xml, escape_control and utf-16 offsets
+- **url**: add is_safe to judge the scheme of an untrusted link
+
+### 📝 Documentation
+- **ai**: list the new helpers
+
+### ✅ Tests
+- **bytes**: use a webp chunk the spell checker accepts
+
 ## [0.0.12] - 2026-12-29
 
 ### 🐛 Bug Fixes
