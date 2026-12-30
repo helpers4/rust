@@ -8,8 +8,8 @@
 //! Enough to map between coordinate spaces: build and multiply transforms, invert one to bring a
 //! point back, take the bounding box of a transformed rectangle (hit areas, gradient bounds), place
 //! content in a container like CSS `object-fit` ([`fit`]), simplify a polyline, and work with SVG
-//! path data: parse it ([`parse_path`]), transform it by a matrix ([`transform_path`]) and write
-//! rectangles and ellipses as paths ([`rounded_rect_path`], [`ellipse_path`]).
+//! path data: parse it ([`parse_path`]), transform it by a matrix ([`transform_path`]), measure it
+//! ([`path_bounds`]) and write rectangles and ellipses as paths ([`rounded_rect_path`], [`ellipse_path`]).
 
 mod _arc_to_cubics;
 mod _normalize_path;
@@ -18,6 +18,7 @@ mod fit;
 mod format_path;
 mod matrix;
 mod parse_path;
+mod path_bounds;
 mod path_command;
 mod path_error;
 mod point;
@@ -34,6 +35,7 @@ pub use fit::fit;
 pub use format_path::format_path;
 pub use matrix::Matrix;
 pub use parse_path::parse_path;
+pub use path_bounds::path_bounds;
 pub use path_command::PathCommand;
 pub use path_error::ParsePathError;
 pub use point::Point;

@@ -61,6 +61,9 @@ minimum_test_timeout = 60
 # Mutants that make a loop run forever in the font inflate: the length-run counts of
 # `dynamic_codes` (`3 + bits` as `3 * bits` or `3 - bits` is zero for some streams, and the loop
 # that fills the code lengths then never advances).
+#
+# `quadratic_extrema` and `cubic_extrema` keep the turns strictly between the two ends of a curve:
+# at exactly 0 or 1 the turn is an end, which `path_bounds` counts anyway.
 exclude_re = [
   "replace \\| with \\^ in decode_into",
   "replace match guard now >= earliest with true in .*evict_expired",
@@ -93,4 +96,5 @@ exclude_re = [
   "replace < with <= in arc_to_cubics",
   "replace \\+ with [-*] in dynamic_codes",
   "replace [<>] with [<>]= in clip_color",
+  "replace [<>] with [<>]= in (quadratic|cubic)_extrema",
 ]

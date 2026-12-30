@@ -192,3 +192,14 @@ fn rect_to_rect_only_translates_an_axis_without_extent() {
         Matrix::new(2.0, 0.0, 0.0, 1.0, 2.0, 2.0)
     );
 }
+
+#[test]
+fn about_keeps_the_origin_in_place() {
+    let origin = Point::new(10.0, 4.0);
+    let zoom = Matrix::scale(2.0, 3.0).about(origin);
+    assert_eq!(zoom, Matrix::new(2.0, 0.0, 0.0, 3.0, -10.0, -8.0));
+    assert_eq!(zoom.apply(origin), origin);
+    // The translation of the matrix itself is kept.
+    let moved = Matrix::new(2.0, 0.0, 0.0, 2.0, 1.0, 1.0).about(origin);
+    assert_eq!(moved.apply(origin), Point::new(11.0, 5.0));
+}
